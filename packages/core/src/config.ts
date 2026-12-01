@@ -8,7 +8,7 @@ export const DEFAULT_MODEL = 'anthropic/claude-sonnet-4-5';
 
 export const providerConfigSchema = z.object({
   /** Wire protocol. Defaults to the provider key when it is a known type. */
-  type: z.enum(['openai', 'anthropic', 'google']).optional(),
+  type: z.enum(['openai', 'anthropic', 'google', 'meta']).optional(),
   apiKey: z.string().optional(),
   baseURL: z.string().optional(),
   headers: z.record(z.string()).optional(),
@@ -100,6 +100,11 @@ export const DEFAULT_PROVIDERS: Record<string, ProviderConfig> = {
     apiKey: 'env:GEMINI_API_KEY',
     baseURL: 'env:GOOGLE_GENERATIVE_AI_BASE_URL',
   },
+  meta: {
+    type: 'meta',
+    apiKey: 'env:META_API_KEY',
+    baseURL: 'env:META_BASE_URL',
+  },
   local: {
     type: 'openai',
     apiKey: 'local',
@@ -130,7 +135,9 @@ export function loadConfig(options: LoadConfigOptions): CodedConfig {
   if (!options.skipFiles) {
     const globalPath = path.join(configDir(), 'config.json');
     const projectPath = path.join(workspace, '.coded', 'config.json');
-    const explicit = process.env.CODED_CONFIG ? path.resolve(expandHome(process.env.CODED_CONFIG)) : undefined;
+    const explicit = process.env.CODED_CONFIG
+      ? path.resolve(expandHome(process.env.CODED_CONFIG))
+      : undefined;
 
     for (const file of [globalPath, projectPath, explicit]) {
       if (!file) continue;
@@ -173,7 +180,11 @@ function readConfigFile(file: string): ConfigFile | undefined {
   try {
     raw = fs.readFileSync(file, 'utf8');
   } catch (error) {
-    throw new CodedError(`Could not read config at ${file}: ${(error as Error).message}`, 'config', error);
+    throw new CodedError(
+      `Could not read config at ${file}: ${(error as Error).message}`,
+      'config',
+      error,
+    );
   }
   let json: unknown;
   try {
@@ -183,7 +194,9 @@ function readConfigFile(file: string): ConfigFile | undefined {
   }
   const result = fileSchema.safeParse(json);
   if (!result.success) {
-    const issues = result.error.issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`).join('\n  ');
+    const issues = result.error.issues
+      .map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`)
+      .join('\n  ');
     throw new CodedError(`Invalid config in ${file}:\n  ${issues}`, 'config');
   }
   return result.data;
@@ -195,9 +208,7 @@ export function mergeConfig(base: CodedConfig, layer: ConfigFile): CodedConfig {
     providers[id] = { ...providers[id], ...value };
   }
 
-  const modes = layer.modes
-    ? { ...(base.modes ?? {}), ...layer.modes }
-    : base.modes;
+  const modes = layer.modes ? { ...(base.modes ?? {}), ...layer.modes } : base.modes;
 
   return {
     model: layer.model ?? base.model,
@@ -219,7 +230,9 @@ export function mergeConfig(base: CodedConfig, layer: ConfigFile): CodedConfig {
  * Fill in sensible defaults for known providers and translate `env:NAME`
  * references. An empty apiKey means "not configured".
  */
-export function normalizeProviders(input: Record<string, ProviderConfig>): Record<string, ProviderConfig> {
+export function normalizeProviders(
+  input: Record<string, ProviderConfig>,
+): Record<string, ProviderConfig> {
   const output: Record<string, ProviderConfig> = {};
   for (const [id, raw] of Object.entries(input)) {
     const preset = DEFAULT_PROVIDERS[id] ?? {};
@@ -227,7 +240,7 @@ export function normalizeProviders(input: Record<string, ProviderConfig>): Recor
     config.apiKey = resolveSecret(config.apiKey);
     config.baseURL = resolveBaseUrl(config.baseURL, id);
     if (!config.type) {
-      config.type = id === 'anthropic' || id === 'google' ? id : 'openai';
+      config.type = id === 'anthropic' || id === 'google' || id === 'meta' ? id : 'openai';
     }
     if (!config.baseURL) {
       config.baseURL = defaultBaseUrl(config.type);
@@ -270,6 +283,8 @@ function defaultBaseUrl(type: string | undefined): string | undefined {
       return 'https://api.anthropic.com';
     case 'google':
       return 'https://generativelanguage.googleapis.com/v1beta';
+    case 'meta':
+      return 'https://api.llama.com/compat/v1';
     default:
       return undefined;
   }
@@ -283,7 +298,10 @@ export function configuredProviders(config: CodedConfig): string[] {
 }
 
 export function hasAnyProvider(config: CodedConfig): boolean {
-  return configuredProviders(config).some((id) => id !== 'local') || Boolean(config.providers.local?.baseURL);
+  return (
+    configuredProviders(config).some((id) => id !== 'local') ||
+    Boolean(config.providers.local?.baseURL)
+  );
 }
 
 /** Where keys are stored by the desktop app (encrypted with safeStorage). */

@@ -1,10 +1,4 @@
-import type {
-  ChatMessage,
-  ChatRequest,
-  Provider,
-  ProviderEvent,
-  ToolCall,
-} from '../types.js';
+import type { ChatMessage, ChatRequest, Provider, ProviderEvent, ToolCall } from '../types.js';
 import { CodedError, errorMessage, isAbortError } from '../errors.js';
 import { readSse } from '../utils/sse.js';
 import type { ProviderConfig } from '../config.js';
@@ -94,11 +88,16 @@ export class OpenAiProvider implements Provider {
       });
     } catch (error) {
       if (isAbortError(error)) throw new CodedError('Request aborted.', 'aborted', error);
-      throw new CodedError(`Could not reach ${this.name}: ${errorMessage(error)}`, 'network', error);
+      throw new CodedError(
+        `Could not reach ${this.name}: ${errorMessage(error)}`,
+        'network',
+        error,
+      );
     }
 
     await assertOk(response, this.name);
-    if (!response.body) throw new CodedError(`${this.name} returned an empty response body.`, 'provider');
+    if (!response.body)
+      throw new CodedError(`${this.name} returned an empty response body.`, 'provider');
 
     const pending = new Map<number, { id: string; name: string; arguments: string }>();
     let stopReason = 'stop';
@@ -142,7 +141,11 @@ export class OpenAiProvider implements Provider {
     } catch (error) {
       if (isAbortError(error)) throw new CodedError('Request aborted.', 'aborted', error);
       if (error instanceof CodedError) throw error;
-      throw new CodedError(`Stream error from ${this.name}: ${errorMessage(error)}`, 'network', error);
+      throw new CodedError(
+        `Stream error from ${this.name}: ${errorMessage(error)}`,
+        'network',
+        error,
+      );
     }
 
     const ordered = [...pending.entries()].sort(([a], [b]) => a - b);
@@ -203,6 +206,19 @@ function toOpenAiMessages(system: string, messages: ChatMessage[]): unknown[] {
     }
   }
   return output;
+}
+
+/**
+ * Meta's Llama API speaks the OpenAI chat/completions protocol, so it only
+ * needs a different default base URL. Anything else is inherited, including
+ * tool calling, streaming and usage accounting.
+ */
+const META_DEFAULT_BASE_URL = 'https://api.llama.com/compat/v1';
+
+export class MetaProvider extends OpenAiProvider {
+  constructor(id: string, config: ProviderConfig, fetchImpl: typeof fetch = fetch) {
+    super(id, { ...config, baseURL: config.baseURL ?? META_DEFAULT_BASE_URL }, fetchImpl);
+  }
 }
 
 export type { ToolCall };

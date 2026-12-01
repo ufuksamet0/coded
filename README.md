@@ -1,5 +1,7 @@
 # Coded
 
+[![CI](https://github.com/ufuksamet0/coded/actions/workflows/ci.yml/badge.svg)](https://github.com/ufuksamet0/coded/actions/workflows/ci.yml)
+
 An open-source, model-agnostic AI coding assistant for the terminal and desktop.
 
 ## Features
@@ -27,7 +29,7 @@ An open-source, model-agnostic AI coding assistant for the terminal and desktop.
 
 ```bash
 # Clone and install
-git clone https://github.com/yourusername/coded.git
+git clone https://github.com/ufuksamet0/coded.git
 cd coded
 pnpm install
 
@@ -49,6 +51,7 @@ pnpm --filter @coded/desktop dev
    - `OPENAI_API_KEY`
    - `ANTHROPIC_API_KEY`
    - `GEMINI_API_KEY`
+   - `META_API_KEY` (Meta Llama API; override the endpoint with `META_BASE_URL`)
    - `OLLAMA_HOST` (for local models, default: `http://127.0.0.1:11434/v1`)
 
 ### Usage
@@ -87,44 +90,44 @@ coded/
 
 ## Commands
 
-| Command | Description |
-|---------|-------------|
-| `coded` | Start interactive TUI |
-| `coded "prompt"` | Start with initial prompt |
+| Command             | Description                   |
+| ------------------- | ----------------------------- |
+| `coded`             | Start interactive TUI         |
+| `coded "prompt"`    | Start with initial prompt     |
 | `coded -p "prompt"` | Headless mode, print response |
-| `coded init` | Write project config |
-| `coded models` | List available models |
-| `coded doctor` | Check configuration |
+| `coded init`        | Write project config          |
+| `coded models`      | List available models         |
+| `coded doctor`      | Check configuration           |
 
 ## TUI Keybindings
 
-| Key | Action |
-|-----|--------|
-| `Enter` | Send message |
-| `Shift+Enter` | New line |
-| `↑/↓` | History navigation |
-| `/` | Slash commands |
-| `@` | File mentions |
-| `Shift+Tab` | Switch mode |
-| `Ctrl+C` | Stop / clear / exit |
-| `Ctrl+L` | Clear screen |
-| `Esc` | Close overlay |
+| Key           | Action              |
+| ------------- | ------------------- |
+| `Enter`       | Send message        |
+| `Shift+Enter` | New line            |
+| `↑/↓`         | History navigation  |
+| `/`           | Slash commands      |
+| `@`           | File mentions       |
+| `Shift+Tab`   | Switch mode         |
+| `Ctrl+C`      | Stop / clear / exit |
+| `Ctrl+L`      | Clear screen        |
+| `Esc`         | Close overlay       |
 
 ### Slash Commands
 
-| Command | Description |
-|---------|-------------|
-| `/help` | Show help |
-| `/mode [build\|plan]` | Switch mode |
-| `/model <provider/model>` | Switch model |
-| `/keys` | Manage API keys |
-| `/clear` | Clear conversation |
-| `/compact` | Compact context |
-| `/init` | Write AGENTS.md |
-| `/sessions` | List sessions |
-| `/resume [id]` | Resume session |
-| `/usage` | Show token usage |
-| `/exit` | Exit |
+| Command                   | Description        |
+| ------------------------- | ------------------ |
+| `/help`                   | Show help          |
+| `/mode [build\|plan]`     | Switch mode        |
+| `/model <provider/model>` | Switch model       |
+| `/keys`                   | Manage API keys    |
+| `/clear`                  | Clear conversation |
+| `/compact`                | Compact context    |
+| `/init`                   | Write AGENTS.md    |
+| `/sessions`               | List sessions      |
+| `/resume [id]`            | Resume session     |
+| `/usage`                  | Show token usage   |
+| `/exit`                   | Exit               |
 
 ## Configuration
 
@@ -145,6 +148,11 @@ coded/
     "google": {
       "apiKey": "env:GEMINI_API_KEY",
       "baseURL": "env:GOOGLE_GENERATIVE_AI_BASE_URL"
+    },
+    "meta": {
+      "type": "meta",
+      "apiKey": "env:META_API_KEY",
+      "baseURL": "env:META_BASE_URL"
     },
     "local": {
       "type": "openai",
@@ -202,14 +210,15 @@ Project-specific overrides for permissions, modes, and limits. Commit this to sh
 
 ## Model Providers
 
-| Provider | Type | Environment Variable | Default Base URL |
-|----------|------|---------------------|------------------|
-| OpenAI | openai | OPENAI_API_KEY | https://api.openai.com/v1 |
-| Anthropic | anthropic | ANTHROPIC_API_KEY | https://api.anthropic.com |
-| Google | google | GEMINI_API_KEY | https://generativelanguage.googleapis.com |
-| Ollama | openai | OLLAMA_HOST | http://127.0.0.1:11434/v1 |
-| OpenRouter | openai | OPENROUTER_API_KEY | https://openrouter.ai/api/v1 |
-| Groq | openai | GROQ_API_KEY | https://api.groq.com/openai/v1 |
+| Provider       | Type      | Environment Variable | Default Base URL                          |
+| -------------- | --------- | -------------------- | ----------------------------------------- |
+| OpenAI         | openai    | OPENAI_API_KEY       | https://api.openai.com/v1                 |
+| Anthropic      | anthropic | ANTHROPIC_API_KEY    | https://api.anthropic.com                 |
+| Google         | google    | GEMINI_API_KEY       | https://generativelanguage.googleapis.com |
+| Meta Llama API | meta      | META_API_KEY         | https://api.llama.com/compat/v1           |
+| Ollama         | openai    | OLLAMA_HOST          | http://127.0.0.1:11434/v1                 |
+| OpenRouter     | openai    | OPENROUTER_API_KEY   | https://openrouter.ai/api/v1              |
+| Groq           | openai    | GROQ_API_KEY         | https://api.groq.com/openai/v1            |
 
 ## Architecture
 

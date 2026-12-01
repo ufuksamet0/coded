@@ -12,8 +12,14 @@ const DANGEROUS = [
   { pattern: /\bsudo\b/i, label: 'runs with elevated privileges' },
   { pattern: /\bmkfs(\.|\s)/i, label: 'formats a filesystem' },
   { pattern: /\bdd\s+if=/i, label: 'writes raw disk data' },
-  { pattern: /\bgit\s+(push|reset\s+--hard|clean\s+-[a-zA-Z]*f)/i, label: 'rewrites or publishes git history' },
-  { pattern: /\bnpm\s+publish\b|\bpnpm\s+publish\b|\byarn\s+publish\b/i, label: 'publishes a package' },
+  {
+    pattern: /\bgit\s+(push|reset\s+--hard|clean\s+-[a-zA-Z]*f)/i,
+    label: 'rewrites or publishes git history',
+  },
+  {
+    pattern: /\bnpm\s+publish\b|\bpnpm\s+publish\b|\byarn\s+publish\b/i,
+    label: 'publishes a package',
+  },
   { pattern: /\bdrop\s+(database|table|schema)\b/i, label: 'drops database objects' },
   { pattern: /:\s*\(\s*\)\s*\{/i, label: 'contains a fork bomb' },
   { pattern: />\s*\/dev\/(sd|disk)/i, label: 'writes directly to a disk device' },
@@ -21,7 +27,19 @@ const DANGEROUS = [
 ];
 
 export interface ShellToolOptions {
-  defaultTimeoutMs: number;
+  defaultTimeoutMs?: number;
+}
+
+const DEFAULT_TIMEOUT_MS = 120_000;
+const MAX_TIMEOUT_MS = 600_000;
+const MIN_TIMEOUT_MS = 1_000;
+
+function resolveTimeout(requested: unknown, fallback: number | undefined): number {
+  const candidates = [requested, fallback, DEFAULT_TIMEOUT_MS].filter(
+    (value): value is number => typeof value === 'number' && Number.isFinite(value),
+  );
+  const value = candidates.find((candidate) => candidate > 0) ?? DEFAULT_TIMEOUT_MS;
+  return Math.min(MAX_TIMEOUT_MS, Math.max(MIN_TIMEOUT_MS, Math.round(value)));
 }
 
 export function createShellTools(options: ShellToolOptions): ToolDefinition[] {
@@ -35,8 +53,14 @@ export function createShellTools(options: ShellToolOptions): ToolDefinition[] {
       type: 'object',
       properties: {
         command: { type: 'string', description: 'The command to run.' },
-        cwd: { type: 'string', description: 'Working directory relative to the workspace. Default ".".' },
-        timeout_ms: { type: 'number', description: 'Timeout in milliseconds. Default 120000, max 600000.' },
+        cwd: {
+          type: 'string',
+          description: 'Working directory relative to the workspace. Default ".".',
+        },
+        timeout_ms: {
+          type: 'number',
+          description: 'Timeout in milliseconds. Default 120000, max 600000.',
+        },
       },
       required: ['command'],
     },
@@ -44,9 +68,17 @@ export function createShellTools(options: ShellToolOptions): ToolDefinition[] {
       const command = String(input.command ?? '');
       const cwd = typeof input.cwd === 'string' ? input.cwd : '.';
       const warning = DANGEROUS.find((entry) => entry.pattern.test(command))?.label;
+      let reason: string | undefined;
+      if (cwd !== '.') {
+        try {
+          reason = `in ${relativeDisplay(ctx.workspace, resolveInside(ctx.workspace, cwd))}`;
+        } catch {
+          reason = `in a rejected path (${cwd})`;
+        }
+      }
       return {
         summary: `Run: ${command}`,
-        ...(cwd !== '.' ? { reason: `in ${relativeDisplay(ctx.workspace, resolveInside(ctx.workspace, cwd))}` } : {}),
+        ...(reason ? { reason } : {}),
         ...(warning ? { warning: `This command ${warning}. Review it carefully.` } : {}),
       };
     },
@@ -54,17 +86,25 @@ export function createShellTools(options: ShellToolOptions): ToolDefinition[] {
       const command = typeof input.command === 'string' ? input.command.trim() : '';
       if (!command) return { content: 'No command provided.', isError: true };
       const cwdInput = typeof input.cwd === 'string' && input.cwd ? input.cwd : '.';
-      const cwd = resolveInside(ctx.workspace, cwdInput);
-      const timeoutMs = Math.min(
-        600_000,
-        Math.max(1_000, typeof input.timeout_ms === 'number' ? input.timeout_ms : options.defaultTimeoutMs),
-      );
+      let cwd: string;
+      try {
+        cwd = resolveInside(ctx.workspace, cwdInput);
+      } catch (error) {
+        return {
+          content: error instanceof Error ? error.message : String(error),
+          isError: true,
+        };
+      }
+      const timeoutMs = resolveTimeout(input.timeout_ms, options.defaultTimeoutMs);
 
       const started = Date.now();
       const result = await execute(command, cwd, timeoutMs, ctx.signal);
       const duration = Date.now() - started;
 
-      const parts: string[] = [`$ ${command}`, `exit code: ${result.code ?? 'none'} (${formatDuration(duration)})`];
+      const parts: string[] = [
+        `$ ${command}`,
+        `exit code: ${result.code ?? 'none'} (${formatDuration(duration)})`,
+      ];
       if (result.timedOut) parts.push(`timed out after ${formatDuration(timeoutMs)}`);
       if (result.aborted) parts.push('aborted');
       const output = combineOutput(result.stdout, result.stderr);
@@ -103,8 +143,8 @@ function execute(
   return new Promise((resolve) => {
     const isWindows = process.platform === 'win32';
     const shell = isWindows
-      ? process.env.ComSpec ?? 'cmd.exe'
-      : process.env.SHELL ?? '/bin/bash';
+      ? (process.env.ComSpec ?? 'cmd.exe')
+      : (process.env.SHELL ?? '/bin/bash');
     const args = isWindows ? ['/d', '/s', '/c', command] : ['-lc', command];
 
     let child;
