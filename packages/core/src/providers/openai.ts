@@ -213,7 +213,7 @@ function toOpenAiMessages(system: string, messages: ChatMessage[]): unknown[] {
  * needs a different default base URL. Anything else is inherited, including
  * tool calling, streaming and usage accounting.
  */
-const META_DEFAULT_BASE_URL = 'https://api.llama.com/compat/v1';
+const META_DEFAULT_BASE_URL = 'https://api.meta.ai/v1';
 
 export class MetaProvider extends OpenAiProvider {
   constructor(id: string, config: ProviderConfig, fetchImpl: typeof fetch = fetch) {

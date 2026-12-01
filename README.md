@@ -51,7 +51,7 @@ pnpm --filter @coded/desktop dev
    - `OPENAI_API_KEY`
    - `ANTHROPIC_API_KEY`
    - `GEMINI_API_KEY`
-   - `META_API_KEY` (Meta Llama API; override the endpoint with `META_BASE_URL`)
+   - `META_API_KEY` (Meta API at `https://api.meta.ai/v1`; override with `META_BASE_URL`)
    - `OLLAMA_HOST` (for local models, default: `http://127.0.0.1:11434/v1`)
 
 ### Usage
@@ -210,15 +210,15 @@ Project-specific overrides for permissions, modes, and limits. Commit this to sh
 
 ## Model Providers
 
-| Provider       | Type      | Environment Variable | Default Base URL                          |
-| -------------- | --------- | -------------------- | ----------------------------------------- |
-| OpenAI         | openai    | OPENAI_API_KEY       | https://api.openai.com/v1                 |
-| Anthropic      | anthropic | ANTHROPIC_API_KEY    | https://api.anthropic.com                 |
-| Google         | google    | GEMINI_API_KEY       | https://generativelanguage.googleapis.com |
-| Meta Llama API | meta      | META_API_KEY         | https://api.llama.com/compat/v1           |
-| Ollama         | openai    | OLLAMA_HOST          | http://127.0.0.1:11434/v1                 |
-| OpenRouter     | openai    | OPENROUTER_API_KEY   | https://openrouter.ai/api/v1              |
-| Groq           | openai    | GROQ_API_KEY         | https://api.groq.com/openai/v1            |
+| Provider   | Type      | Environment Variable | Default Base URL                          |
+| ---------- | --------- | -------------------- | ----------------------------------------- |
+| OpenAI     | openai    | OPENAI_API_KEY       | https://api.openai.com/v1                 |
+| Anthropic  | anthropic | ANTHROPIC_API_KEY    | https://api.anthropic.com                 |
+| Google     | google    | GEMINI_API_KEY       | https://generativelanguage.googleapis.com |
+| Meta API   | meta      | META_API_KEY         | https://api.meta.ai/v1                    |
+| Ollama     | openai    | OLLAMA_HOST          | http://127.0.0.1:11434/v1                 |
+| OpenRouter | openai    | OPENROUTER_API_KEY   | https://openrouter.ai/api/v1              |
+| Groq       | openai    | GROQ_API_KEY         | https://api.groq.com/openai/v1            |
 
 ## Architecture
 

@@ -284,7 +284,7 @@ function defaultBaseUrl(type: string | undefined): string | undefined {
     case 'google':
       return 'https://generativelanguage.googleapis.com/v1beta';
     case 'meta':
-      return 'https://api.llama.com/compat/v1';
+      return 'https://api.meta.ai/v1';
     default:
       return undefined;
   }
