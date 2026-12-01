@@ -21,10 +21,17 @@ declare global {
       fs: {
         read: (workspace: string, path: string) => Promise<string>;
         write: (workspace: string, path: string, content: string) => Promise<void>;
-        list: (workspace: string, path: string) => Promise<Array<{ name: string; isDirectory: boolean; isFile: boolean }>>;
+        list: (
+          workspace: string,
+          path: string,
+        ) => Promise<Array<{ name: string; isDirectory: boolean; isFile: boolean }>>;
       };
       shell: {
-        execute: (workspace: string, command: string, args: string[]) => Promise<{ code: number; stdout: string; stderr: string }>;
+        execute: (
+          workspace: string,
+          command: string,
+          args: string[],
+        ) => Promise<{ code: number; stdout: string; stderr: string }>;
       };
     };
   }

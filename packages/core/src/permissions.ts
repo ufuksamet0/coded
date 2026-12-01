@@ -58,7 +58,9 @@ export class PermissionEngine {
     }
     if (this.mode.tools !== '*' && !this.mode.tools.includes(tool.name)) {
       const readOnlyNote =
-        tool.category === 'write' ? ` ${this.mode.name} mode is read-only; switch to Build mode to edit files.` : '';
+        tool.category === 'write'
+          ? ` ${this.mode.name} mode is read-only; switch to Build mode to edit files.`
+          : '';
       return {
         allowed: false,
         reason: `Tool "${tool.name}" is not available in ${this.mode.name} mode.${readOnlyNote}`,

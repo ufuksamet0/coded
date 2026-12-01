@@ -30,7 +30,9 @@ export function resolveInside(workspace: string, input: string): string {
     throw new CodedError('A non-empty path is required.', 'tool');
   }
   const expanded = expandHome(input);
-  const resolved = path.isAbsolute(expanded) ? path.resolve(expanded) : path.resolve(workspace, expanded);
+  const resolved = path.isAbsolute(expanded)
+    ? path.resolve(expanded)
+    : path.resolve(workspace, expanded);
   if (!isInside(workspace, resolved)) {
     throw new CodedError(
       `Path "${input}" is outside the workspace (${workspace}). Refusing to access it.`,
@@ -46,7 +48,9 @@ export function relativeDisplay(workspace: string, absolute: string): string {
 }
 
 export function configDir(): string {
-  return process.env.CODED_HOME ? expandHome(process.env.CODED_HOME) : path.join(os.homedir(), '.coded');
+  return process.env.CODED_HOME
+    ? expandHome(process.env.CODED_HOME)
+    : path.join(os.homedir(), '.coded');
 }
 
 export function sessionsDir(): string {

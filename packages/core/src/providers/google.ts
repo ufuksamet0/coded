@@ -195,7 +195,8 @@ function sanitizeSchema(schema: Record<string, unknown>): Record<string, unknown
     if (key === 'properties' && value && typeof value === 'object') {
       const props: Record<string, unknown> = {};
       for (const [name, child] of Object.entries(value as Record<string, unknown>)) {
-        if (child && typeof child === 'object') props[name] = sanitizeSchema(child as Record<string, unknown>);
+        if (child && typeof child === 'object')
+          props[name] = sanitizeSchema(child as Record<string, unknown>);
       }
       clean.properties = props;
     } else if (key === 'items' && value && typeof value === 'object') {

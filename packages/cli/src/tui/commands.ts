@@ -22,7 +22,6 @@ export function filterCommands(query: string): SlashCommand[] {
   const normalized = query.toLowerCase();
   return SLASH_COMMANDS.filter(
     (command) =>
-      command.name.startsWith(normalized) ||
-      command.description.toLowerCase().includes(normalized),
+      command.name.startsWith(normalized) || command.description.toLowerCase().includes(normalized),
   ).slice(0, 8);
 }

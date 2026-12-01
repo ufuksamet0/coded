@@ -9,9 +9,5 @@
     "module": "ESNext",
     "target": "ES2020"
   },
-  "include": [
-    "src/main/**/*",
-    "src/preload/**/*",
-    "electron.vite.config.ts"
-  ]
+  "include": ["src/main/**/*", "src/preload/**/*", "electron.vite.config.ts"]
 }

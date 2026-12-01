@@ -110,11 +110,7 @@ function TranscriptEntry({ item }: { item: TranscriptItem }) {
         </div>
       );
     case 'notice':
-      return (
-        <div className={`notice ${item.tone || 'info'}`}>
-          {item.text}
-        </div>
-      );
+      return <div className={`notice ${item.tone || 'info'}`}>{item.text}</div>;
     case 'error':
       return (
         <div className="error-message">

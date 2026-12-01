@@ -51,8 +51,7 @@ export function PromptInput({
   }, [history.length]);
 
   const beforeCursor = value.slice(0, cursor);
-  const slashQuery =
-    value.startsWith('/') && !value.slice(1).includes(' ') ? value.slice(1) : null;
+  const slashQuery = value.startsWith('/') && !value.slice(1).includes(' ') ? value.slice(1) : null;
   const mention = /(^|\s)@([^\s@]*)$/.exec(beforeCursor);
 
   const completions = useMemo<Completion[]>(() => {
@@ -247,9 +246,7 @@ export function PromptInput({
     if (direction === -1 && current.start === 0) return;
     if (direction === 1 && current.end === value.length) return;
     const targetStart =
-      direction === -1
-        ? value.lastIndexOf('\n', current.start - 2) + 1
-        : current.end + 1;
+      direction === -1 ? value.lastIndexOf('\n', current.start - 2) + 1 : current.end + 1;
     const targetEnd = value.indexOf('\n', targetStart);
     const end = targetEnd === -1 ? value.length : targetEnd;
     const column = cursor - current.start;
@@ -289,7 +286,10 @@ export function PromptInput({
               <Text color={index === selected ? theme.accent : theme.faint}>
                 {index === selected ? '❯ ' : '  '}
               </Text>
-              <Text color={index === selected ? theme.accentSoft : theme.muted} bold={index === selected}>
+              <Text
+                color={index === selected ? theme.accentSoft : theme.muted}
+                bold={index === selected}
+              >
                 {completion.label}
               </Text>
               {completion.detail ? <Text color={theme.faint}> {completion.detail}</Text> : null}
@@ -315,7 +315,10 @@ export function PromptInput({
               </Text>
               {line.cursor === null ? (
                 <Text color={value.length === 0 ? theme.faint : theme.text}>
-                  {line.text || (value.length === 0 && isFirstLine ? 'Ask anything, or type / for commands' : ' ')}
+                  {line.text ||
+                    (value.length === 0 && isFirstLine
+                      ? 'Ask anything, or type / for commands'
+                      : ' ')}
                 </Text>
               ) : (
                 <Text color={theme.text}>
@@ -355,7 +358,12 @@ function getLineInfo(value: string, cursor: number): LineInfo {
 function buildDisplay(
   value: string,
   cursor: number,
-): { lines: Array<{ text: string; cursor: number | null }>; startLine: number; above: number; below: number } {
+): {
+  lines: Array<{ text: string; cursor: number | null }>;
+  startLine: number;
+  above: number;
+  below: number;
+} {
   const rawLines = value.split('\n');
   const info = getLineInfo(value, cursor);
   const maxVisible = 8;

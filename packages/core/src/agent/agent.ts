@@ -137,10 +137,16 @@ export class Agent {
               calls.push(event.call);
             } else if (event.type === 'usage') {
               if (event.usage.inputTokens !== undefined) {
-                requestUsage.inputTokens = Math.max(requestUsage.inputTokens, event.usage.inputTokens);
+                requestUsage.inputTokens = Math.max(
+                  requestUsage.inputTokens,
+                  event.usage.inputTokens,
+                );
               }
               if (event.usage.outputTokens !== undefined) {
-                requestUsage.outputTokens = Math.max(requestUsage.outputTokens, event.usage.outputTokens);
+                requestUsage.outputTokens = Math.max(
+                  requestUsage.outputTokens,
+                  event.usage.outputTokens,
+                );
               }
             }
           }
@@ -162,7 +168,10 @@ export class Agent {
 
         const uniqueCalls = dedupeCalls(calls);
         if (!text.trim() && uniqueCalls.length === 0) {
-          yield { type: 'error', error: new CodedError('The model returned an empty response.', 'provider') };
+          yield {
+            type: 'error',
+            error: new CodedError('The model returned an empty response.', 'provider'),
+          };
           yield { type: 'turn-end', usage: this.usage };
           return;
         }
@@ -253,7 +262,12 @@ export class Agent {
       };
     } catch (error) {
       if (isAbortError(error) || signal?.aborted) {
-        return { toolCallId: call.id, name: call.name, content: 'Aborted by the user.', isError: true };
+        return {
+          toolCallId: call.id,
+          name: call.name,
+          content: 'Aborted by the user.',
+          isError: true,
+        };
       }
       return {
         toolCallId: call.id,

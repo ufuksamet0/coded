@@ -13,7 +13,9 @@ export function InputArea({ value, onChange, onSubmit, disabled, placeholder }: 
   const [height, setHeight] = useState(44);
   const [history, setHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
-  const [completions, setCompletions] = useState<Array<{ label: string; detail?: string; insert: string }>>([]);
+  const [completions, setCompletions] = useState<
+    Array<{ label: string; detail?: string; insert: string }>
+  >([]);
   const [showCompletions, setShowCompletions] = useState(false);
   const [selectedCompletion, setSelectedCompletion] = useState(0);
 

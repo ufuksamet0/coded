@@ -31,7 +31,8 @@ export function toolStats(result: ToolResult): string | undefined {
     return `+${meta.added ?? 0} −${meta.removed ?? 0}`;
   }
   if (typeof meta.exitCode === 'number') return `exit ${meta.exitCode}`;
-  if (typeof meta.count === 'number') return `${meta.count} ${meta.count === 1 ? 'match' : 'matches'}`;
+  if (typeof meta.count === 'number')
+    return `${meta.count} ${meta.count === 1 ? 'match' : 'matches'}`;
   return undefined;
 }
 

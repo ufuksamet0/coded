@@ -28,7 +28,9 @@ export function truncateMiddle(text: string, maxChars: number, note = 'truncated
 export function withLineNumbers(text: string, startLine = 1): string {
   const lines = text.split('\n');
   const width = String(startLine + lines.length - 1).length;
-  return lines.map((line, i) => `${String(startLine + i).padStart(width, ' ')}\t${line}`).join('\n');
+  return lines
+    .map((line, i) => `${String(startLine + i).padStart(width, ' ')}\t${line}`)
+    .join('\n');
 }
 
 export function isProbablyBinary(buffer: Buffer): boolean {

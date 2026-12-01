@@ -32,7 +32,14 @@ export function PermissionModal({ request, onAnswer }: PermissionModalProps) {
           )}
           {request.warning && (
             <div className="warning">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
                 <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
                 <line x1="12" y1="9" x2="12" y2="13"></line>
                 <line x1="12" y1="17" x2="12.01" y2="17"></line>
@@ -47,9 +54,15 @@ export function PermissionModal({ request, onAnswer }: PermissionModalProps) {
           )}
         </div>
         <div className="modal-footer">
-          <button className="btn btn-danger" onClick={() => onAnswer('deny')}>Deny</button>
-          <button className="btn btn-primary" onClick={() => onAnswer('allow')}>Allow Once</button>
-          <button className="btn btn-accent" onClick={() => onAnswer('always')}>Always Allow</button>
+          <button className="btn btn-danger" onClick={() => onAnswer('deny')}>
+            Deny
+          </button>
+          <button className="btn btn-primary" onClick={() => onAnswer('allow')}>
+            Allow Once
+          </button>
+          <button className="btn btn-accent" onClick={() => onAnswer('always')}>
+            Always Allow
+          </button>
         </div>
       </div>
     </div>

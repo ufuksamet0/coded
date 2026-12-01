@@ -1,7 +1,11 @@
 import { app, BrowserWindow, ipcMain, shell, dialog } from 'electron';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createAgent, type AgentHandle, type CreateAgentOptions } from '@coded/core/desktop/desktop-agent.js';
+import {
+  createAgent,
+  type AgentHandle,
+  type CreateAgentOptions,
+} from '@coded/core/desktop/desktop-agent.js';
 import { loadConfig } from '@coded/core';
 import { configDir, normalizeWorkspace, resolveInside } from '@coded/core/utils/paths.js';
 import Store from 'electron-store';
@@ -199,10 +203,13 @@ ipcMain.handle('agent:get-messages', async (_event, agentId: number) => {
   return handle?.getMessages() ?? [];
 });
 
-ipcMain.handle('agent:answer-permission', async (_event, agentId: number, answer: 'allow' | 'always' | 'deny') => {
-  const agent = desktopAgents.get(agentId);
-  agent?.answerPermission(answer);
-});
+ipcMain.handle(
+  'agent:answer-permission',
+  async (_event, agentId: number, answer: 'allow' | 'always' | 'deny') => {
+    const agent = desktopAgents.get(agentId);
+    agent?.answerPermission(answer);
+  },
+);
 
 ipcMain.handle('fs:read', async (_event, workspace: string, path: string) => {
   const { readFile } = await import('node:fs/promises');
@@ -227,14 +234,17 @@ ipcMain.handle('fs:list', async (_event, workspace: string, path: string) => {
   }));
 });
 
-ipcMain.handle('shell:execute', async (_event, workspace: string, command: string, args: string[]) => {
-  const { spawn } = await import('node:child_process');
-  return new Promise((resolve) => {
-    const proc = spawn(command, args, { cwd: normalizeWorkspace(workspace), shell: true });
-    let stdout = '';
-    let stderr = '';
-    proc.stdout.on('data', (d) => (stdout += d.toString()));
-    proc.stderr.on('data', (d) => (stderr += d.toString()));
-    proc.on('close', (code) => resolve({ code: code ?? 0, stdout, stderr }));
-  });
-});
+ipcMain.handle(
+  'shell:execute',
+  async (_event, workspace: string, command: string, args: string[]) => {
+    const { spawn } = await import('node:child_process');
+    return new Promise((resolve) => {
+      const proc = spawn(command, args, { cwd: normalizeWorkspace(workspace), shell: true });
+      let stdout = '';
+      let stderr = '';
+      proc.stdout.on('data', (d) => (stdout += d.toString()));
+      proc.stderr.on('data', (d) => (stderr += d.toString()));
+      proc.on('close', (code) => resolve({ code: code ?? 0, stdout, stderr }));
+    });
+  },
+);

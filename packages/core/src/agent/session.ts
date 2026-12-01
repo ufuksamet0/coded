@@ -37,7 +37,10 @@ export class SessionStore {
     return sessions.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   }
 
-  async save(messages: ChatMessage[], meta: Omit<SessionMeta, 'updatedAt' | 'id' | 'createdAt' | 'workspace'> & Partial<SessionMeta>): Promise<SessionMeta> {
+  async save(
+    messages: ChatMessage[],
+    meta: Omit<SessionMeta, 'updatedAt' | 'id' | 'createdAt' | 'workspace'> & Partial<SessionMeta>,
+  ): Promise<SessionMeta> {
     const now = new Date().toISOString();
     const existing = meta.id ? await this.readMeta(meta.id) : undefined;
     const full: SessionMeta = {
@@ -64,7 +67,11 @@ export class SessionStore {
       const raw = await fs.readFile(target, 'utf8');
       return JSON.parse(raw) as SessionData;
     } catch (error) {
-      throw new CodedError(`Could not load session "${id}": ${(error as Error).message}`, 'config', error);
+      throw new CodedError(
+        `Could not load session "${id}": ${(error as Error).message}`,
+        'config',
+        error,
+      );
     }
   }
 

@@ -48,12 +48,7 @@ export interface ErrorItem {
 }
 
 export type TranscriptItem =
-  | BannerItem
-  | UserItem
-  | AssistantItem
-  | ToolItem
-  | NoticeItem
-  | ErrorItem;
+  BannerItem | UserItem | AssistantItem | ToolItem | NoticeItem | ErrorItem;
 
 export interface RunningTool {
   callId: string;

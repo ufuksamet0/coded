@@ -22,12 +22,7 @@ import {
 import { HELP, parseArgs, type CliOptions } from './args.js';
 import { App } from './tui/App.js';
 import { runHeadless } from './headless.js';
-import {
-  globalConfigPath,
-  initProjectConfig,
-  maskKey,
-  resolveWorkspace,
-} from './setup.js';
+import { globalConfigPath, initProjectConfig, maskKey, resolveWorkspace } from './setup.js';
 
 function readVersion(): string {
   try {
@@ -42,7 +37,8 @@ function readVersion(): string {
 const VERSION = readVersion();
 
 const color = process.stdout.isTTY && !process.env.NO_COLOR;
-const paint = (code: string, text: string): string => (color ? `\u001b[${code}m${text}\u001b[0m` : text);
+const paint = (code: string, text: string): string =>
+  color ? `\u001b[${code}m${text}\u001b[0m` : text;
 const bold = (text: string) => paint('1', text);
 const dim = (text: string) => paint('2', text);
 const green = (text: string) => paint('32', text);
@@ -54,14 +50,16 @@ function printHelp(): void {
   process.stdout.write(HELP);
 }
 
-function providerStatus(config: CodedConfig): Array<{ id: string; ready: boolean; detail: string }> {
+function providerStatus(
+  config: CodedConfig,
+): Array<{ id: string; ready: boolean; detail: string }> {
   return Object.entries(config.providers).map(([id, provider]) => {
     const local = id === 'local' || /127\.0\.0\.1|localhost/.test(provider.baseURL ?? '');
     const ready = Boolean(provider.apiKey) || local;
     const detail = provider.apiKey
       ? maskKey(provider.apiKey)
       : local
-        ? provider.baseURL ?? 'local endpoint'
+        ? (provider.baseURL ?? 'local endpoint')
         : 'no API key';
     return { id, ready, detail };
   });
@@ -76,7 +74,9 @@ function commandModels(config: CodedConfig): number {
   for (const provider of providers) {
     const entry = status.get(provider);
     const marker = entry ? (entry.ready ? green('●') : yellow('○')) : yellow('○');
-    const note = entry ? dim(`  ${entry.ready ? 'ready' : 'no key'} · ${entry.detail}`) : dim('  not configured');
+    const note = entry
+      ? dim(`  ${entry.ready ? 'ready' : 'no key'} · ${entry.detail}`)
+      : dim('  not configured');
     process.stdout.write(`${marker} ${bold(provider)}${note}\n`);
     for (const model of models.filter((candidate) => candidate.provider === provider)) {
       const tags = [
@@ -88,9 +88,7 @@ function commandModels(config: CodedConfig): number {
     }
     process.stdout.write('\n');
   }
-  process.stdout.write(
-    dim(`Use -m provider/model, or set "model" in ${globalConfigPath()}.\n`),
-  );
+  process.stdout.write(dim(`Use -m provider/model, or set "model" in ${globalConfigPath()}.\n`));
   return 0;
 }
 
@@ -103,7 +101,10 @@ function commandInit(workspace: string): number {
 }
 
 function checkGit(workspace: string): string | undefined {
-  const result = spawnSync('git', ['rev-parse', '--show-toplevel'], { cwd: workspace, encoding: 'utf8' });
+  const result = spawnSync('git', ['rev-parse', '--show-toplevel'], {
+    cwd: workspace,
+    encoding: 'utf8',
+  });
   if (result.status !== 0) return undefined;
   return result.stdout.trim();
 }
@@ -183,7 +184,10 @@ async function readStdin(): Promise<string> {
   return Buffer.concat(chunks).toString('utf8');
 }
 
-async function loadResume(workspace: string, options: CliOptions): Promise<SessionData | undefined> {
+async function loadResume(
+  workspace: string,
+  options: CliOptions,
+): Promise<SessionData | undefined> {
   if (options.resume === undefined && !options.continueSession) return undefined;
   const store = new SessionStore(workspace);
   try {
@@ -259,7 +263,10 @@ async function main(): Promise<number> {
   }
 
   if (prompt || options.json) {
-    return runHeadless({ ...options, prompt }, { workspace, config, modelRef, modeId: requestedMode });
+    return runHeadless(
+      { ...options, prompt },
+      { workspace, config, modelRef, modeId: requestedMode },
+    );
   }
 
   if (!process.stdout.isTTY) {
@@ -274,7 +281,8 @@ async function main(): Promise<number> {
   try {
     new ProviderRegistry(config).resolve(modelRef);
   } catch (error) {
-    if (error instanceof CodedError && (error.code === 'auth' || error.code === 'config')) needsSetup = true;
+    if (error instanceof CodedError && (error.code === 'auth' || error.code === 'config'))
+      needsSetup = true;
   }
 
   const app = render(

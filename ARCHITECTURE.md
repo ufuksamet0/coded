@@ -48,15 +48,15 @@ The `ProviderRegistry` resolves model references (e.g., `anthropic/claude-sonnet
 
 Tools are defined with JSON Schema parameters and executed via the `ToolRegistry`:
 
-| Tool | Description |
-|------|-------------|
-| `read_file` | Read file contents with optional offset/limit |
-| `write_file` | Write new file or overwrite existing |
-| `edit_file` | Surgical edits with unified diff preview |
-| `list_dir` | List directory contents |
-| `glob` | Glob pattern matching |
-| `grep` | Ripgrep-style search |
-| `run_command` | Execute shell commands with timeout |
+| Tool          | Description                                   |
+| ------------- | --------------------------------------------- |
+| `read_file`   | Read file contents with optional offset/limit |
+| `write_file`  | Write new file or overwrite existing          |
+| `edit_file`   | Surgical edits with unified diff preview      |
+| `list_dir`    | List directory contents                       |
+| `glob`        | Glob pattern matching                         |
+| `grep`        | Ripgrep-style search                          |
+| `run_command` | Execute shell commands with timeout           |
 
 Tools return `ToolResult` with optional metadata (diff, exit code, duration).
 
@@ -149,9 +149,11 @@ src/
 ### IPC Communication
 
 **Main → Renderer** (events):
+
 - `agent:event:{id}` – Agent events (streaming, tool calls, permissions)
 
 **Renderer → Main** (invokes):
+
 - `app:load-config`, `app:get-recent-workspaces`, `app:pick-workspace`
 - `app:encrypt`, `app:decrypt` (safeStorage)
 - `agent:create`, `agent:run`, `agent:abort`, `agent:destroy`, `agent:get-messages`

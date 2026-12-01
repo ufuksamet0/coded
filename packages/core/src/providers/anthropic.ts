@@ -76,7 +76,8 @@ export class AnthropicProvider implements Provider {
     }
 
     await assertOk(response, 'Anthropic');
-    if (!response.body) throw new CodedError('Anthropic returned an empty response body.', 'provider');
+    if (!response.body)
+      throw new CodedError('Anthropic returned an empty response body.', 'provider');
 
     const blocks = new Map<number, { id: string; name: string; json: string; text: string }>();
     let stopReason = 'end_turn';
@@ -141,7 +142,10 @@ export class AnthropicProvider implements Provider {
             break;
           }
           case 'error': {
-            throw new CodedError(`Anthropic: ${event.error?.message ?? 'stream error'}`, 'provider');
+            throw new CodedError(
+              `Anthropic: ${event.error?.message ?? 'stream error'}`,
+              'provider',
+            );
           }
           default:
             break;

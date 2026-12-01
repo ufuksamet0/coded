@@ -10,7 +10,14 @@ import { WelcomeScreen } from './components/WelcomeScreen';
 import { SessionListModal } from './components/SessionListModal';
 import { ModelPickerModal } from './components/ModelPickerModal';
 import { ModePickerModal } from './components/ModePickerModal';
-import type { ChatMessage, ToolCall, ToolResult, CodedConfig, ModeDefinition, AgentEvent } from '@coded/core';
+import type {
+  ChatMessage,
+  ToolCall,
+  ToolResult,
+  CodedConfig,
+  ModeDefinition,
+  AgentEvent,
+} from '@coded/core';
 
 interface TranscriptItem {
   id: string;
@@ -35,8 +42,12 @@ export function App() {
   const [mode, setMode] = useState<ModeDefinition | null>(null);
   const [items, setItems] = useState<TranscriptItem[]>([]);
   const [streaming, setStreaming] = useState<{ id: string; text: string } | null>(null);
-  const [runningTools, setRunningTools] = useState<Array<{ callId: string; name: string; summary: string; startedAt: number }>>([]);
-  const [status, setStatus] = useState<'idle' | 'thinking' | 'streaming' | 'tool' | 'permission'>('idle');
+  const [runningTools, setRunningTools] = useState<
+    Array<{ callId: string; name: string; summary: string; startedAt: number }>
+  >([]);
+  const [status, setStatus] = useState<'idle' | 'thinking' | 'streaming' | 'tool' | 'permission'>(
+    'idle',
+  );
   const [busy, setBusy] = useState(false);
   const [tokens, setTokens] = useState({ inputTokens: 0, outputTokens: 0 });
   const [overlay, setOverlay] = useState<OverlayType>(null);
@@ -47,40 +58,53 @@ export function App() {
   const messagesRef = useRef<ChatMessage[]>([]);
   const turnStartRef = useRef<number>(Date.now());
 
-  const loadConfigAndInit = useCallback(async (ws: string) => {
-    try {
-      const loadedConfig = await api.loadConfig(ws);
-      setConfig(loadedConfig);
-      setWorkspace(ws);
-      const recent = await api.getRecentWorkspaces();
-      setRecentWorkspaces(recent);
-      await api.addRecentWorkspace(ws);
+  const loadConfigAndInit = useCallback(
+    async (ws: string) => {
+      try {
+        const loadedConfig = await api.loadConfig(ws);
+        setConfig(loadedConfig);
+        setWorkspace(ws);
+        const recent = await api.getRecentWorkspaces();
+        setRecentWorkspaces(recent);
+        await api.addRecentWorkspace(ws);
 
-      const m = loadedConfig.modes ? Object.values(loadedConfig.modes).find((m: any) => m.id === 'build') : null;
-      if (!m && loadedConfig.modes) {
-        const modes = Object.values(loadedConfig.modes);
-        setMode(modes[0] as ModeDefinition);
-      } else if (m) {
-        setMode(m as ModeDefinition);
+        const m = loadedConfig.modes
+          ? Object.values(loadedConfig.modes).find((m: any) => m.id === 'build')
+          : null;
+        if (!m && loadedConfig.modes) {
+          const modes = Object.values(loadedConfig.modes);
+          setMode(modes[0] as ModeDefinition);
+        } else if (m) {
+          setMode(m as ModeDefinition);
+        }
+
+        const handle = await api.agent.create({
+          workspace: ws,
+          modelRef,
+          modeId: mode?.id || 'build',
+          config: loadedConfig,
+          yolo: false,
+          autoApprove: false,
+        });
+        setAgentId(handle.id);
+
+        setItems([
+          {
+            id: `banner-${Date.now()}`,
+            type: 'banner',
+            workspace: ws,
+            model: modelRef,
+            version: '0.1.0',
+          },
+        ]);
+        setShowWelcome(false);
+      } catch (error) {
+        console.error('Failed to load config:', error);
+        addError(error);
       }
-
-      const handle = await api.agent.create({
-        workspace: ws,
-        modelRef,
-        modeId: mode?.id || 'build',
-        config: loadedConfig,
-        yolo: false,
-        autoApprove: false,
-      });
-      setAgentId(handle.id);
-
-      setItems([{ id: `banner-${Date.now()}`, type: 'banner', workspace: ws, model: modelRef, version: '0.1.0' }]);
-      setShowWelcome(false);
-    } catch (error) {
-      console.error('Failed to load config:', error);
-      addError(error);
-    }
-  }, [modelRef, mode]);
+    },
+    [modelRef, mode],
+  );
 
   useEffect(() => {
     const handleEvent = (event: AgentEvent) => {
@@ -95,7 +119,9 @@ export function App() {
           setStatus('streaming');
           break;
         case 'text':
-          setStreaming((current) => current ? { id: current.id, text: current.text + (event.delta || '') } : null);
+          setStreaming((current) =>
+            current ? { id: current.id, text: current.text + (event.delta || '') } : null,
+          );
           break;
         case 'assistant_end':
           setStreaming(null);
@@ -105,12 +131,15 @@ export function App() {
           break;
         case 'tool_start':
           if (event.id) {
-            setRunningTools((current) => [...current, {
-              callId: event.id,
-              name: event.name || '',
-              summary: summarizeCall(event.name || '', event.input),
-              startedAt: Date.now(),
-            }]);
+            setRunningTools((current) => [
+              ...current,
+              {
+                callId: event.id,
+                name: event.name || '',
+                summary: summarizeCall(event.name || '', event.input),
+                startedAt: Date.now(),
+              },
+            ]);
             setStatus('tool');
           }
           break;
@@ -221,25 +250,18 @@ export function App() {
         onOpenModes={() => setOverlay('modes')}
       />
       <div className="main-content">
-        <Transcript
-          items={items}
-          streaming={streaming}
-          runningTools={runningTools}
-          busy={busy}
-        />
-        <StatusBar
-          mode={mode}
-          model={modelRef}
-          tokens={tokens}
-          status={status}
-          busy={busy}
-        />
+        <Transcript items={items} streaming={streaming} runningTools={runningTools} busy={busy} />
+        <StatusBar mode={mode} model={modelRef} tokens={tokens} status={status} busy={busy} />
         <InputArea
           value=""
           onChange={() => {}}
           onSubmit={send}
           disabled={busy || status === 'permission'}
-          placeholder={status === 'permission' ? 'Waiting for permission...' : 'Describe a change, ask about the code, or type / for commands'}
+          placeholder={
+            status === 'permission'
+              ? 'Waiting for permission...'
+              : 'Describe a change, ask about the code, or type / for commands'
+          }
         />
       </div>
 
@@ -253,10 +275,7 @@ export function App() {
         />
       )}
       {overlay === 'sessions' && (
-        <SessionListModal
-          workspace={workspace}
-          onClose={() => setOverlay(null)}
-        />
+        <SessionListModal workspace={workspace} onClose={() => setOverlay(null)} />
       )}
       {overlay === 'models' && (
         <ModelPickerModal
@@ -275,10 +294,7 @@ export function App() {
         />
       )}
       {permissionRequest && (
-        <PermissionModal
-          request={permissionRequest}
-          onAnswer={answerPermission}
-        />
+        <PermissionModal request={permissionRequest} onAnswer={answerPermission} />
       )}
     </div>
   );

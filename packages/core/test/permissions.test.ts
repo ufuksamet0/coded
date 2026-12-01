@@ -22,7 +22,11 @@ function tool(overrides: Partial<ToolDefinition> = {}): ToolDefinition {
 describe('PermissionEngine', () => {
   it('allows read tools automatically in build mode', async () => {
     const engine = new PermissionEngine({ mode: getMode(config, 'build'), config });
-    const result = await engine.authorize(tool({ name: 'read_file', category: 'read', readOnly: true }), {}, { workspace });
+    const result = await engine.authorize(
+      tool({ name: 'read_file', category: 'read', readOnly: true }),
+      {},
+      { workspace },
+    );
     expect(result.allowed).toBe(true);
   });
 
@@ -67,7 +71,11 @@ describe('PermissionEngine', () => {
 
   it('supports yolo mode without a confirm callback', async () => {
     const engine = new PermissionEngine({ mode: getMode(config, 'build'), config, yolo: true });
-    const result = await engine.authorize(tool({ name: 'run_command', category: 'shell' }), { command: 'ls' }, { workspace });
+    const result = await engine.authorize(
+      tool({ name: 'run_command', category: 'shell' }),
+      { command: 'ls' },
+      { workspace },
+    );
     expect(result.allowed).toBe(true);
   });
 

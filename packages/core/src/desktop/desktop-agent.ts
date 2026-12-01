@@ -1,4 +1,13 @@
-import { Agent, ProviderRegistry, type AgentEvent, type CodedConfig, type ModeDefinition, getMode, parseModelRef, contextWindowFor } from '../index.js';
+import {
+  Agent,
+  ProviderRegistry,
+  type AgentEvent,
+  type CodedConfig,
+  type ModeDefinition,
+  getMode,
+  parseModelRef,
+  contextWindowFor,
+} from '../index.js';
 import { configDir, sessionsDir, projectKey, normalizeWorkspace } from '../utils/paths.js';
 import { SessionStore } from '../agent/session.js';
 import { createToolRegistry } from '../tools/index.js';
@@ -6,7 +15,15 @@ import { PermissionEngine } from '../permissions.js';
 import { buildSystemPrompt } from '../agent/prompt.js';
 import { estimateTokens, truncateMiddle } from '../utils/text.js';
 import { CodedError, errorMessage, isAbortError } from '../errors.js';
-import type { ChatMessage, ToolCall, ToolResult, ToolDefinition, Usage, Provider, ConfirmFn } from '../types.js';
+import type {
+  ChatMessage,
+  ToolCall,
+  ToolResult,
+  ToolDefinition,
+  Usage,
+  Provider,
+  ConfirmFn,
+} from '../types.js';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
@@ -65,7 +82,8 @@ class DesktopAgent {
     private readonly id: number,
     options: CreateAgentOptions,
   ) {
-    const { workspace, modelRef, modeId, config, yolo, autoApprove, resumeMessages, onEvent } = options;
+    const { workspace, modelRef, modeId, config, yolo, autoApprove, resumeMessages, onEvent } =
+      options;
 
     const registry = new ProviderRegistry(config);
     const resolved = registry.resolve(modelRef);

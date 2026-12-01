@@ -24,9 +24,7 @@ function isSpecial(line: string): boolean {
 export function Markdown({ text }: { text: string }): React.JSX.Element {
   const blocks = useMemo(() => parseBlocks(text), [text]);
   return (
-    <Box flexDirection="column">
-      {blocks.map((block, index) => renderBlock(block, index))}
-    </Box>
+    <Box flexDirection="column">{blocks.map((block, index) => renderBlock(block, index))}</Box>
   );
 }
 
@@ -117,7 +115,8 @@ function renderBlock(block: Block, index: number): ReactNode {
         </Text>
       );
     case 'heading': {
-      const color = block.level === 1 ? theme.accentSoft : block.level === 2 ? theme.text : theme.muted;
+      const color =
+        block.level === 1 ? theme.accentSoft : block.level === 2 ? theme.text : theme.muted;
       return (
         <Box key={index} marginTop={block.level <= 2 ? 1 : 0}>
           <Text bold color={color}>
@@ -129,13 +128,25 @@ function renderBlock(block: Block, index: number): ReactNode {
     case 'bullet':
       return (
         <Box key={index} paddingLeft={block.depth * 2}>
-          <Text color={theme.accent}>{block.marker === '-' || block.marker === '*' || block.marker === '+' ? '•' : block.marker} </Text>
+          <Text color={theme.accent}>
+            {block.marker === '-' || block.marker === '*' || block.marker === '+'
+              ? '•'
+              : block.marker}{' '}
+          </Text>
           <Text color={theme.text}>{renderInline(block.text, `${index}`)}</Text>
         </Box>
       );
     case 'quote':
       return (
-        <Box key={index} borderStyle="single" borderTop={false} borderBottom={false} borderRight={false} borderLeftColor={theme.faint} paddingLeft={1}>
+        <Box
+          key={index}
+          borderStyle="single"
+          borderTop={false}
+          borderBottom={false}
+          borderRight={false}
+          borderLeftColor={theme.faint}
+          paddingLeft={1}
+        >
           <Text color={theme.muted} italic>
             {renderInline(block.text, `${index}`)}
           </Text>
@@ -178,7 +189,8 @@ function renderBlock(block: Block, index: number): ReactNode {
 }
 
 export function renderInline(text: string, keyPrefix = 'in'): ReactNode[] {
-  const pattern = /(`[^`\n]+`|\*\*[^*\n]+\*\*|__[^_\n]+__|\*[^*\n]+\*|_[^_\n]+_|\[[^\]\n]+\]\([^)\n]+\))/g;
+  const pattern =
+    /(`[^`\n]+`|\*\*[^*\n]+\*\*|__[^_\n]+__|\*[^*\n]+\*|_[^_\n]+_|\[[^\]\n]+\]\([^)\n]+\))/g;
   const nodes: ReactNode[] = [];
   let last = 0;
   let match: RegExpExecArray | null;
@@ -236,7 +248,11 @@ function highlightLine(line: string): ReactNode {
     trimmed.startsWith('*') ||
     trimmed.startsWith('<!--')
   ) {
-    return <Text color={theme.muted} italic>{line}</Text>;
+    return (
+      <Text color={theme.muted} italic>
+        {line}
+      </Text>
+    );
   }
 
   const nodes: ReactNode[] = [];

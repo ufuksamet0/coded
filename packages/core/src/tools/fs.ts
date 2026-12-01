@@ -43,7 +43,8 @@ function stringArg(input: Record<string, unknown>, key: string, fallback?: strin
 function numberArg(input: Record<string, unknown>, key: string, fallback: number): number {
   const value = input[key];
   if (typeof value === 'number' && Number.isFinite(value)) return value;
-  if (typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value))) return Number(value);
+  if (typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value)))
+    return Number(value);
   return fallback;
 }
 
@@ -130,11 +131,16 @@ export function createReadTools(): ToolDefinition[] {
       const limit = Math.min(5000, Math.max(1, Math.floor(numberArg(input, 'limit', 2000))));
       const slice = lines.slice(offset - 1, offset - 1 + limit);
       if (slice.length === 0) {
-        return { content: `${display} has ${lines.length} lines; offset ${offset} is past the end.`, isError: true };
+        return {
+          content: `${display} has ${lines.length} lines; offset ${offset} is past the end.`,
+          isError: true,
+        };
       }
       const numbered = withLineNumbers(slice.join('\n'), offset);
       const more = offset - 1 + slice.length < lines.length;
-      const suffix = more ? `\n\n… ${lines.length - (offset - 1 + slice.length)} more lines. Read again with offset=${offset + slice.length}.` : '';
+      const suffix = more
+        ? `\n\n… ${lines.length - (offset - 1 + slice.length)} more lines. Read again with offset=${offset + slice.length}.`
+        : '';
       return {
         content: truncate(numbered, 120_000) + suffix,
         metadata: { path: display, lines: slice.length, totalLines: lines.length },
@@ -238,9 +244,7 @@ export function createReadTools(): ToolDefinition[] {
       matches.sort();
       const limited = matches.slice(0, 200);
       const relRoot = relativeDisplay(ctx.workspace, absoluteRoot);
-      const displayed = limited.map((match) =>
-        relRoot === '.' ? match : `${relRoot}/${match}`,
-      );
+      const displayed = limited.map((match) => (relRoot === '.' ? match : `${relRoot}/${match}`));
       if (displayed.length === 0) return { content: `No files matched "${pattern}".` };
       return {
         content: `${displayed.join('\n')}${matches.length > limited.length ? `\n… ${matches.length - limited.length} more matches.` : ''}`,
@@ -273,16 +277,31 @@ export function createReadTools(): ToolDefinition[] {
       const root = stringArg(input, 'path', '.');
       const absoluteRoot = resolveInside(ctx.workspace, root);
       const caseSensitive = boolArg(input, 'case_sensitive', false);
-      const maxResults = Math.min(300, Math.max(1, Math.floor(numberArg(input, 'max_results', 80))));
+      const maxResults = Math.min(
+        300,
+        Math.max(1, Math.floor(numberArg(input, 'max_results', 80))),
+      );
 
       try {
         new RegExp(pattern);
       } catch (error) {
-        return { content: `Invalid regular expression: ${(error as Error).message}`, isError: true };
+        return {
+          content: `Invalid regular expression: ${(error as Error).message}`,
+          isError: true,
+        };
       }
 
       if (await hasRipgrep()) {
-        const args = ['--line-number', '--no-heading', '--color', 'never', '--max-columns', '400', '--max-count', '20'];
+        const args = [
+          '--line-number',
+          '--no-heading',
+          '--color',
+          'never',
+          '--max-columns',
+          '400',
+          '--max-count',
+          '20',
+        ];
         if (!caseSensitive) args.push('--ignore-case');
         if (glob) args.push('-g', glob);
         args.push('--', pattern);
@@ -297,7 +316,11 @@ export function createReadTools(): ToolDefinition[] {
           const failure = error as { code?: number; stdout?: string; message?: string };
           if (failure.code === 1) return { content: `No matches for /${pattern}/.` };
           if (typeof failure.stdout === 'string' && failure.stdout.length > 0) {
-            return formatGrep(failure.stdout, maxResults, relativeDisplay(ctx.workspace, absoluteRoot));
+            return formatGrep(
+              failure.stdout,
+              maxResults,
+              relativeDisplay(ctx.workspace, absoluteRoot),
+            );
           }
           // Fall through to the JS implementation on unusual ripgrep failures.
         }
@@ -356,7 +379,13 @@ export function createWriteTools(): ToolDefinition[] {
       const change = await changeSummary(absolute, display, oldContent, content);
       return {
         content: `${oldContent === null ? 'Created' : 'Updated'} ${display} (+${change.added} −${change.removed}, ${content.split('\n').length} lines).`,
-        metadata: { path: display, diff: change.diff, added: change.added, removed: change.removed, created: oldContent === null },
+        metadata: {
+          path: display,
+          diff: change.diff,
+          added: change.added,
+          removed: change.removed,
+          created: oldContent === null,
+        },
       };
     },
   };
@@ -394,7 +423,10 @@ export function createWriteTools(): ToolDefinition[] {
       const newString = stringArg(input, 'new_string');
       const replaceAll = boolArg(input, 'replace_all', false);
       if (oldString === newString) {
-        return { content: 'old_string and new_string are identical; nothing to do.', isError: true };
+        return {
+          content: 'old_string and new_string are identical; nothing to do.',
+          isError: true,
+        };
       }
       const absolute = resolveInside(ctx.workspace, display);
       const current = await readForEdit(absolute, display);
@@ -403,7 +435,12 @@ export function createWriteTools(): ToolDefinition[] {
       const change = await changeSummary(absolute, display, current, updated);
       return {
         content: `Updated ${display} (+${change.added} −${change.removed}).`,
-        metadata: { path: display, diff: change.diff, added: change.added, removed: change.removed },
+        metadata: {
+          path: display,
+          diff: change.diff,
+          added: change.added,
+          removed: change.removed,
+        },
       };
     },
   };
@@ -411,7 +448,12 @@ export function createWriteTools(): ToolDefinition[] {
   return [writeFile, editFile];
 }
 
-function applyEdit(current: string, oldString: string, newString: string, replaceAll: boolean): string {
+function applyEdit(
+  current: string,
+  oldString: string,
+  newString: string,
+  replaceAll: boolean,
+): string {
   if (oldString.length === 0) {
     throw new CodedError('old_string must not be empty.', 'tool');
   }
@@ -428,7 +470,9 @@ function applyEdit(current: string, oldString: string, newString: string, replac
       'tool',
     );
   }
-  return replaceAll ? current.split(oldString).join(newString) : current.replace(oldString, newString);
+  return replaceAll
+    ? current.split(oldString).join(newString)
+    : current.replace(oldString, newString);
 }
 
 function shouldIgnore(name: string): boolean {
@@ -517,7 +561,9 @@ async function jsGrep(
 
   if (results.length === 0) return { content: `No matches for /${pattern}/ in ${scanned} files.` };
   return {
-    content: results.join('\n') + (results.length >= maxResults ? `\n… stopped at ${maxResults} matches.` : ''),
+    content:
+      results.join('\n') +
+      (results.length >= maxResults ? `\n… stopped at ${maxResults} matches.` : ''),
     metadata: { count: results.length, scanned },
   };
 }

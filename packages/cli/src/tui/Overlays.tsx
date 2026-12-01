@@ -124,7 +124,10 @@ export function ModelPicker({
           <Box key={ref} flexDirection="column">
             <Box>
               <Text color={selected ? theme.accent : theme.faint}>{selected ? '❯ ' : '  '}</Text>
-              <Text color={selected ? theme.accentSoft : ready ? theme.text : theme.muted} bold={selected}>
+              <Text
+                color={selected ? theme.accentSoft : ready ? theme.text : theme.muted}
+                bold={selected}
+              >
                 {model.label}
               </Text>
               {model.recommended ? <Text color={theme.warning}> ★</Text> : null}
@@ -155,11 +158,18 @@ export function ModePicker({
   onSelect: (id: string) => void;
   onClose: () => void;
 }): React.JSX.Element {
-  const initial = Math.max(0, modes.findIndex((mode) => mode.id === current));
-  const [index, setIndex] = useListKeys(modes.length, (selected) => {
-    const mode = modes[selected];
-    if (mode) onSelect(mode.id);
-  }, onClose);
+  const initial = Math.max(
+    0,
+    modes.findIndex((mode) => mode.id === current),
+  );
+  const [index, setIndex] = useListKeys(
+    modes.length,
+    (selected) => {
+      const mode = modes[selected];
+      if (mode) onSelect(mode.id);
+    },
+    onClose,
+  );
 
   useEffect(() => {
     setIndex(initial);
@@ -250,10 +260,14 @@ export function SessionPicker({
   onSelect: (id: string) => void;
   onClose: () => void;
 }): React.JSX.Element {
-  const [index, setIndex] = useListKeys(sessions.length, (selected) => {
-    const session = sessions[selected];
-    if (session) onSelect(session.id);
-  }, onClose);
+  const [index, setIndex] = useListKeys(
+    sessions.length,
+    (selected) => {
+      const session = sessions[selected];
+      if (session) onSelect(session.id);
+    },
+    onClose,
+  );
 
   const visible = 10;
   const start = Math.max(0, Math.min(index - Math.floor(visible / 2), sessions.length - visible));
@@ -463,7 +477,9 @@ export function SetupOverlay({
             return (
               <Box key={option.id} flexDirection="column">
                 <Box>
-                  <Text color={selected ? theme.accent : theme.faint}>{selected ? '❯ ' : '  '}</Text>
+                  <Text color={selected ? theme.accent : theme.faint}>
+                    {selected ? '❯ ' : '  '}
+                  </Text>
                   <Text color={selected ? theme.accentSoft : theme.text} bold={selected}>
                     {option.name}
                   </Text>
@@ -513,8 +529,7 @@ export function SetupOverlay({
       ) : step === 'baseURL' ? (
         <Box flexDirection="column">
           <Text color={theme.muted}>
-            The OpenAI-compatible endpoint of your local server. Ollama defaults to
-            127.0.0.1:11434.
+            The OpenAI-compatible endpoint of your local server. Ollama defaults to 127.0.0.1:11434.
           </Text>
           <Box marginTop={1}>
             <Text color={theme.accent}>❯ </Text>
@@ -522,9 +537,7 @@ export function SetupOverlay({
             <Text inverse> </Text>
           </Box>
           <Box marginTop={1}>
-            <Text color={theme.faint}>
-              Ollama: ollama serve && ollama pull qwen2.5-coder:7b
-            </Text>
+            <Text color={theme.faint}>Ollama: ollama serve && ollama pull qwen2.5-coder:7b</Text>
           </Box>
         </Box>
       ) : (

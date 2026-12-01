@@ -55,7 +55,12 @@ export function diffLines(oldText: string, newText: string): DiffLine[] {
   }
 
   for (let i = 0; i < suffix; i += 1) {
-    result.push({ type: ' ', text: a[a.length - suffix + i]!, oldLine: oldLine++, newLine: newLine++ });
+    result.push({
+      type: ' ',
+      text: a[a.length - suffix + i]!,
+      oldLine: oldLine++,
+      newLine: newLine++,
+    });
   }
 
   return result;
@@ -67,7 +72,10 @@ function diffMiddle(a: string[], b: string[]): DiffLine[] {
   if (b.length === 0) return a.map((text) => ({ type: '-', text }));
 
   if ((a.length + 1) * (b.length + 1) > MAX_CELLS) {
-    return [...a.map((text) => ({ type: '-' as const, text })), ...b.map((text) => ({ type: '+' as const, text }))];
+    return [
+      ...a.map((text) => ({ type: '-' as const, text })),
+      ...b.map((text) => ({ type: '+' as const, text })),
+    ];
   }
 
   const n = a.length;
@@ -128,7 +136,11 @@ export interface UnifiedDiffOptions {
   maxLines?: number;
 }
 
-export function unifiedDiff(oldText: string, newText: string, options: UnifiedDiffOptions = {}): string {
+export function unifiedDiff(
+  oldText: string,
+  newText: string,
+  options: UnifiedDiffOptions = {},
+): string {
   const context = options.context ?? 3;
   const lines = diffLines(oldText, newText);
   const maxLines = options.maxLines ?? 400;
@@ -189,15 +201,16 @@ export function unifiedDiff(oldText: string, newText: string, options: UnifiedDi
 
   if (rendered >= maxLines) hunks.push('… diff truncated …');
 
-  const header = [
-    `--- ${options.oldName ?? 'a'}`,
-    `+++ ${options.newName ?? 'b'}`,
-  ];
+  const header = [`--- ${options.oldName ?? 'a'}`, `+++ ${options.newName ?? 'b'}`];
   return [...header, ...hunks].join('\n');
 }
 
 function changeNear(lines: DiffLine[], index: number, context: number): boolean {
-  for (let i = Math.max(0, index - context); i <= Math.min(lines.length - 1, index + context); i += 1) {
+  for (
+    let i = Math.max(0, index - context);
+    i <= Math.min(lines.length - 1, index + context);
+    i += 1
+  ) {
     if (lines[i]!.type !== ' ') return true;
   }
   return false;

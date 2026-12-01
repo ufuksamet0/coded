@@ -6,11 +6,7 @@ interface MarkdownProps {
 
 export function Markdown({ text }: MarkdownProps) {
   const segments = parseMarkdown(text);
-  return (
-    <span className="markdown">
-      {segments.map((seg, i) => renderSegment(seg, i))}
-    </span>
-  );
+  return <span className="markdown">{segments.map((seg, i) => renderSegment(seg, i))}</span>;
 }
 
 interface Segment {
@@ -118,19 +114,25 @@ function renderSegment(seg: Segment, index: number): React.ReactNode {
     case 'codeblock':
       return (
         <pre key={index} className="code-block">
-          <code className={seg.language ? `language-${seg.language}` : ''}>
-            {seg.content}
-          </code>
+          <code className={seg.language ? `language-${seg.language}` : ''}>{seg.content}</code>
         </pre>
       );
     case 'code':
-      return <code key={index} className="inline-code">{seg.content}</code>;
+      return (
+        <code key={index} className="inline-code">
+          {seg.content}
+        </code>
+      );
     case 'bold':
       return <strong key={index}>{seg.content}</strong>;
     case 'italic':
       return <em key={index}>{seg.content}</em>;
     case 'link':
-      return <a key={index} href={seg.content} target="_blank" rel="noopener noreferrer">{seg.content}</a>;
+      return (
+        <a key={index} href={seg.content} target="_blank" rel="noopener noreferrer">
+          {seg.content}
+        </a>
+      );
     default:
       return <span key={index}>{seg.content}</span>;
   }

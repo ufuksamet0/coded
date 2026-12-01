@@ -32,7 +32,11 @@ export function TranscriptEntry({ item }: { item: TranscriptItem }): React.JSX.E
       return <ToolEntry item={item} />;
     case 'notice': {
       const color =
-        item.tone === 'success' ? theme.success : item.tone === 'warning' ? theme.warning : theme.muted;
+        item.tone === 'success'
+          ? theme.success
+          : item.tone === 'warning'
+            ? theme.warning
+            : theme.muted;
       return (
         <Box marginTop={1} paddingLeft={1}>
           <Text color={color}>ℹ {item.text}</Text>
@@ -60,14 +64,15 @@ export function TranscriptEntry({ item }: { item: TranscriptItem }): React.JSX.E
   }
 }
 
-function ToolEntry({ item }: { item: Extract<TranscriptItem, { type: 'tool' }> }): React.JSX.Element {
+function ToolEntry({
+  item,
+}: {
+  item: Extract<TranscriptItem, { type: 'tool' }>;
+}): React.JSX.Element {
   const icon = item.status === 'error' ? '✗' : '✓';
   const iconColor = item.status === 'error' ? theme.error : theme.success;
   const showOutput =
-    item.output &&
-    item.name === 'run_command' &&
-    item.output.trim().length > 0 &&
-    !item.diff;
+    item.output && item.name === 'run_command' && item.output.trim().length > 0 && !item.diff;
   const showError = item.status === 'error' && item.output;
 
   return (
@@ -158,7 +163,9 @@ export function Banner({
           {model}
         </Text>
       </Box>
-      <Text color={theme.faint}>Describe a change, ask about the code, or type / for commands.</Text>
+      <Text color={theme.faint}>
+        Describe a change, ask about the code, or type / for commands.
+      </Text>
     </Box>
   );
 }

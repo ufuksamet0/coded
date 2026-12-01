@@ -20,10 +20,7 @@ export async function assertOk(response: Response, provider: string): Promise<vo
   const detail = extractErrorMessage(body) ?? body.slice(0, 500);
   const status = response.status;
   if (status === 401 || status === 403) {
-    throw new CodedError(
-      `${provider} rejected the API key (${status}). ${detail}`.trim(),
-      'auth',
-    );
+    throw new CodedError(`${provider} rejected the API key (${status}). ${detail}`.trim(), 'auth');
   }
   if (status === 429) {
     throw new CodedError(`${provider} rate limit reached (429). ${detail}`.trim(), 'rate_limit');

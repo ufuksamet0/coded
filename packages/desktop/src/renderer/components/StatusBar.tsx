@@ -21,11 +21,7 @@ export function StatusBar({ mode, model, tokens, status, busy }: StatusBarProps)
   return (
     <div className="status-bar">
       <div className="status-left">
-        {mode && (
-          <span className={`mode-badge ${mode.id}`}>
-            {mode.name}
-          </span>
-        )}
+        {mode && <span className={`mode-badge ${mode.id}`}>{mode.name}</span>}
         <span className="model-badge">{model}</span>
       </div>
       <div className="status-center">

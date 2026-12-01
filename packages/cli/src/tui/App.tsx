@@ -38,11 +38,7 @@ import {
 } from './Overlays.js';
 import { theme, spinnerFrames } from './theme.js';
 import { formatTokens, summarizeCall, toolStats, uid } from './format.js';
-import type {
-  RunningTool,
-  StreamingMessage,
-  TranscriptItem,
-} from './types.js';
+import type { RunningTool, StreamingMessage, TranscriptItem } from './types.js';
 
 type OverlayState =
   | { kind: 'help' }
@@ -127,9 +123,12 @@ export function App(props: AppProps): React.JSX.Element {
       const message = errorMessage(error);
       let hint: string | undefined;
       if (error instanceof CodedError) {
-        if (error.code === 'auth') hint = 'Add a key with /keys, or set the provider environment variable.';
-        else if (error.code === 'rate_limit') hint = 'Wait a moment and retry, or switch models with /model.';
-        else if (error.code === 'network') hint = 'Check your connection or the provider base URL in ~/.coded/config.json.';
+        if (error.code === 'auth')
+          hint = 'Add a key with /keys, or set the provider environment variable.';
+        else if (error.code === 'rate_limit')
+          hint = 'Wait a moment and retry, or switch models with /model.';
+        else if (error.code === 'network')
+          hint = 'Check your connection or the provider base URL in ~/.coded/config.json.';
         else if (error.code === 'config') hint = 'Run `coded doctor` to inspect the configuration.';
       }
       addItem({ id: uid('e'), type: 'error', text: message, hint });
@@ -269,7 +268,9 @@ export function App(props: AppProps): React.JSX.Element {
             case 'text': {
               const delta = event.delta ?? '';
               setStreaming((current) =>
-                current ? { id: current.id, text: current.text + delta } : { id: streamId || uid('a'), text: delta },
+                current
+                  ? { id: current.id, text: current.text + delta }
+                  : { id: streamId || uid('a'), text: delta },
               );
               break;
             }
@@ -303,7 +304,9 @@ export function App(props: AppProps): React.JSX.Element {
               const result = event.result;
               const call = event.call;
               if (!result) break;
-              setRunning((current) => current.filter((entry) => entry.callId !== result.toolCallId));
+              setRunning((current) =>
+                current.filter((entry) => entry.callId !== result.toolCallId),
+              );
               addItem(toolItemFromResult(result, call));
               setStatus('thinking');
               break;
@@ -374,7 +377,12 @@ export function App(props: AppProps): React.JSX.Element {
       }
       const next = listModes(config).find((candidate) => candidate.id === id);
       if (!next) {
-        addNotice(`Unknown mode "${id}". Available: ${listModes(config).map((m) => m.id).join(', ')}`, 'warning');
+        addNotice(
+          `Unknown mode "${id}". Available: ${listModes(config)
+            .map((m) => m.id)
+            .join(', ')}`,
+          'warning',
+        );
         return;
       }
       setMode(next);
@@ -529,7 +537,18 @@ export function App(props: AppProps): React.JSX.Element {
           addNotice(`Unknown command /${name}. Type /help.`, 'warning');
       }
     },
-    [addNotice, clearAll, compact, exit, loadSession, openSessions, send, switchMode, switchModel, tokens],
+    [
+      addNotice,
+      clearAll,
+      compact,
+      exit,
+      loadSession,
+      openSessions,
+      send,
+      switchMode,
+      switchModel,
+      tokens,
+    ],
   );
 
   const submit = useCallback(

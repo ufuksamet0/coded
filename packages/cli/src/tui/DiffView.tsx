@@ -64,7 +64,8 @@ function parseDiff(diff: string): DiffRow[] {
   let newLine = 0;
 
   for (const line of diff.replace(/\r/g, '').split('\n')) {
-    if (line.startsWith('--- ') || line.startsWith('+++ ') || line.startsWith('\\ No newline')) continue;
+    if (line.startsWith('--- ') || line.startsWith('+++ ') || line.startsWith('\\ No newline'))
+      continue;
     const hunk = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(line);
     if (hunk) {
       oldLine = Number(hunk[1]);

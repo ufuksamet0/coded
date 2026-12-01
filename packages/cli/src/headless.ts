@@ -162,7 +162,12 @@ export async function runHeadless(options: CliOptions, context: HeadlessContext)
       case 'tool-start': {
         if (!event.call) break;
         if (options.json) {
-          emitJson({ type: 'tool_start', id: event.call.id, name: event.call.name, input: event.call.input });
+          emitJson({
+            type: 'tool_start',
+            id: event.call.id,
+            name: event.call.name,
+            input: event.call.input,
+          });
         } else {
           if (wroteText) {
             process.stdout.write('\n');
@@ -190,7 +195,11 @@ export async function runHeadless(options: CliOptions, context: HeadlessContext)
       }
       case 'turn-end':
         if (options.json && event.usage) {
-          emitJson({ type: 'usage', inputTokens: event.usage.inputTokens, outputTokens: event.usage.outputTokens });
+          emitJson({
+            type: 'usage',
+            inputTokens: event.usage.inputTokens,
+            outputTokens: event.usage.outputTokens,
+          });
         }
         break;
       case 'error': {
